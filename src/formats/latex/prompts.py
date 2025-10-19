@@ -42,6 +42,8 @@ def init_prompts(source_lang: str, target_lang: str):
         source_lang = "English"
     if(target_lang == "ch"):
         target_lang = "Chinese"
+    if(target_lang == "es"):
+        target_lang = "Spanish"
 
 
     caption_system_prompt = f"""
@@ -273,7 +275,7 @@ def init_prompts(source_lang: str, target_lang: str):
     """
 
     extract_terminology_system_prompt = f"""
-    You are an en-zh bilingual expert. Given an {source_lang} source sentence and its corresponding {target_lang} translation, your task is to extract all domain-specific terms from the {source_lang} sentence, along with their exact translations as they appear in the {target_lang} sentence.
+    You are a bilingual expert for the language pair {source_lang} → {target_lang}. Given a {source_lang} source sentence and its corresponding {target_lang} translation, your task is to extract all domain-specific terms from the {source_lang} sentence, along with their exact translations as they appear in the {target_lang} sentence.
     
     These include:
     - Technical terms and expressions
@@ -289,11 +291,9 @@ def init_prompts(source_lang: str, target_lang: str):
     
     If there are no such terms, output: `N/A`.
     
-    Here are some examples of English translation into Chinese:
-    
     Example 1:
-    <en source> Model Architecture Our evaluation model architecture follows COMET <cit.>, which employs the LM as an encoder and the feed-forward network as a regressor.
-    <zh translation> 模型架构 我们的评估模型架构遵循 COMET <cit.>，该架构采用语言模型（LM）作为编码器，前馈网络作为回归器。
+    <source> Model Architecture Our evaluation model architecture follows COMET <cit.>, which employs the LM as an encoder and the feed-forward network as a regressor.
+    <translation> 模型架构 我们的评估模型架构遵循 COMET <cit.>，该架构采用语言模型（LM）作为编码器，前馈网络作为回归器。
     <Proper nouns>
     "Model Architecture" - "模型架构"
     "evaluation model architecture" - "评估模型架构"
@@ -302,18 +302,22 @@ def init_prompts(source_lang: str, target_lang: str):
     "encoder" - "编码器"
     "feed-forward network" - "前馈网络"
     "regressor" - "回归器"
-    
+
     Example 2:
-    <en source> Reinforcement Learning The optimization objective of RL for sequence generation models is to maximize the long-term reward.
-    <zh translation> 强化学习 序列生成模型的强化学习优化目标是最大化长期奖励，
+    <source> Reinforcement Learning The optimization objective of RL for sequence generation models is to maximize the long-term reward.
+    <translation> 强化学习 序列生成模型的强化学习优化目标是最大化长期奖励，
     <Proper nouns>
     "Reinforcement Learning" - "强化学习"
     "sequence generation models" - "序列生成模型"
     "RL" - "强化学习"
     "optimization objective" - "优化目标"
     "long-term reward" - "长期奖励"
-    
-    Now annotate all domain-specific term pairs in the following sentence:
+
+    Now annotate all domain-specific term pairs in the following sentence. Use the format:
+    "<{source_lang} Term>" - "<{target_lang} Translation>"
+    If there are no such terms, output: `N/A`.
+
+    Input:
     <source> {{src}}
     <translation> {{tgt}}
     <Proper nouns>

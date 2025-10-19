@@ -76,6 +76,11 @@ def main():
     # override paper_list if user passed in IDs via CLI
     # if args.paper_ids:
     #     config["paper_list"] = args.paper_ids
+    # Si se pasó --arxiv en la línea de comandos, usar ese ID (sobrescribe config)
+    if args.arxiv:
+        # admite múltiples IDs separados por comas si se desea
+        config["paper_list"] = extract_arxiv_ids([args.arxiv])
+        print(f"Using CLI arXiv id(s): {config['paper_list']}")
 
     paper_list = config.get("paper_list", [])
     paper_list = extract_arxiv_ids(paper_list)
@@ -97,6 +102,34 @@ def main():
         projects = get_profect_dirs(projects_dir)
         if not projects:
             raise ValueError("❌ No projects found. Check 'tex_sources_dir' and 'paper_list' in config.")
+
+    # after projects is set and extract_compressed_files called
+    # Filter out None entries and log invalid projects
+    valid_projects = []
+    invalid_projects = []
+    for p in projects:
+        if not p:
+            invalid_projects.append(p)
+            continue
+        try:
+            # normalize to absolute path
+            p_abs = os.path.abspath(p)
+        except Exception:
+            invalid_projects.append(p)
+            continue
+        if not os.path.exists(p_abs):
+            invalid_projects.append(p_abs)
+            continue
+        valid_projects.append(p_abs)
+
+    if invalid_projects:
+        print("⚠️ Se encontraron proyectos inválidos o no encontrados (se omitirán):")
+        for ip in invalid_projects:
+            print("   -", ip)
+    projects = valid_projects
+
+    if not projects:
+        raise ValueError("❌ No valid projects found. Check downloads/extractions and 'tex_sources_dir'.")
 
     for project_dir in tqdm(projects, desc="Processing projects", unit="project"):
 

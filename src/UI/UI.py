@@ -57,11 +57,15 @@ def language_change(source_lang, target_lang):
         target_lang = "en"
     elif target_lang == "Chinese":
         target_lang = "ch"
+    elif target_lang == "Spanish":
+        target_lang = "es"
 
     if source_lang == "English":
         source_lang = "en"
     elif source_lang == "Chinese":
         source_lang = "ch"
+    elif source_lang == "Spanish":
+        source_lang = "es"
     return source_lang, target_lang
 
 def save_config(config_file, source_lang, target_lang, Model_name, API_Key, Base_URL, tex_sources_dir, output_dir, save_name=None):
@@ -86,7 +90,7 @@ def save_config(config_file, source_lang, target_lang, Model_name, API_Key, Base
     config = {
         "sys_name": "LaTexTrans",
         "version": "0.0.1",
-        "target_language": target_lang if target_lang else "ch",
+        "target_language": target_lang if target_lang else "es",
         "source_language": source_lang if source_lang else "en",
         "paper_list": [arxiv_id] if arxiv_id else [],
         "tex_sources_dir": tex_sources_dir.replace("\\", "\\\\"),
@@ -320,13 +324,13 @@ with st.sidebar:
     col1, col2 = st.columns(2)
     with col1:
         source_lang = st.selectbox("Source Language",
-                                  ["English", "Chinese", "Japanese", "Korean"],
+                                  ["English", "Chinese", "Spanish", "Japanese", "Korean"],
                                   index=0,
                                   help="Select the source language of the paper.")
 
     with col2:
         target_lang = st.selectbox("Target Language",
-                                  ["Chinese", "English", "Japanese", "Korean"],
+                                  ["Chinese", "English", "Spanish", "Japanese", "Korean"],
                                   index=0,
                                   help="Select the target language for translation.")
         
@@ -348,7 +352,7 @@ with st.sidebar:
     if term == "Use MyTerm":
         updated_file = st.file_uploader("Upload your Term file",
                                       type=["csv"],
-                                      help="Please upload your Term file (format like 'english,chinese').")
+                                help="Please upload your Term file (format like 'source,target', e.g. 'english,spanish').")
         if updated_file:
             tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".csv", mode="w+b")
             temp_file_path = tmp.name

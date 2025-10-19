@@ -716,6 +716,9 @@ class TranslatorAgent(BaseToolAgent):
     async def _request_llm_for_extract_terms(self, system_prompt, src, tgt,
                                        session: aiohttp.ClientSession) -> str:
 
+        # Use configured short language codes for the labels so this works for en->es, en->ch, etc.
+        src_tag = self.config.get("source_language", "en")
+        tgt_tag = self.config.get("target_language", "ch")
         payload = {
             "model": f"{self.model}",
             "messages": [
@@ -725,7 +728,7 @@ class TranslatorAgent(BaseToolAgent):
                 },
                 {
                     "role": "user", 
-                    "content": f"<en source>\n{src}\n<zh translation>\n{tgt}"
+                    "content": f"<{src_tag} source>\n{src}\n<{tgt_tag} translation>\n{tgt}"
                 }
             ],
             "temperature": 0.7,
@@ -937,8 +940,12 @@ class TranslatorAgent(BaseToolAgent):
 
     def build_term_dict(self):
         if self.user_term:
-            df = pd.read_csv(self.user_term, header=None, names=['English Term', 'Chinese Translation'])
-            self.term_dict.update(zip(df['English Term'], df['Chinese Translation']))
+            # Read first two columns as source term and target translation; allow arbitrary header names
+            df = pd.read_csv(self.user_term, header=None)
+            if df.shape[1] >= 2:
+                self.term_dict.update(zip(df.iloc[:, 0], df.iloc[:, 1]))
+            else:
+                print(f"Warning: user_term file {self.user_term} has fewer than 2 columns.")
         else:
             arxiv_id = os.path.basename(self.project_dir)
             if self.category.get(arxiv_id):
@@ -946,8 +953,11 @@ class TranslatorAgent(BaseToolAgent):
                 for category in self.category[arxiv_id]:
                     file_path = os.path.join('terms', f'{category}.csv')
                     try:
-                        df = pd.read_csv(file_path, header=None, names=['English Term', 'Chinese Translation'])
-                        self.term_dict.update(zip(df['English Term'], df['Chinese Translation']))
+                        df = pd.read_csv(file_path, header=None)
+                        if df.shape[1] >= 2:
+                            self.term_dict.update(zip(df.iloc[:, 0], df.iloc[:, 1]))
+                        else:
+                            print(f"Warning: term file {file_path} has fewer than 2 columns.")
                         term_dict_loaded = True
 
                     except FileNotFoundError:
